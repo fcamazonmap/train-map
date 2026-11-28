@@ -50,6 +50,10 @@ h3{font-size:14px;margin:10px 0 0}.mut{color:var(--mut);font-size:13px}
 body:not(.in) main{display:none}
 #login{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
 #login.hide{display:none}
+#signup,#vfy{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#signup.hide,#vfy.hide{display:none}
+.lc .pp.sw{font-size:14px;margin-top:14px}.lc .pp.sw a{color:var(--ac);font-weight:600}
+.lc p.mut+p.mut{margin-top:8px}
 #pend{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
 #pend.hide{display:none}
 #adm{position:fixed;inset:0;z-index:120;background:var(--bg);overflow:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
@@ -148,7 +152,7 @@ button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes popIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 body{transition:background-color .3s,color .3s}.card,.tb,#dr,#sub{transition:background-color .3s,border-color .3s}
-main>section,#qcard>*,#login .card,#pend .card{animation:fadeIn .2s ease both}
+main>section,#qcard>*,#login .card,#signup .card,#vfy .card,#pend .card{animation:fadeIn .2s ease both}
 .ov.on{animation:fadeIn .15s ease}.ov.on .dlg{animation:popIn .18s ease}
 button{transition:transform .1s ease,background-color .2s,border-color .2s,opacity .2s}
 button:active{transform:scale(.985)}
@@ -157,7 +161,9 @@ button:active{transform:scale(.985)}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
 </head><body>
-<div id="login" class="hide"><form id="lf" class="card lc"><h2>FC Code Trainer</h2><p class="mut">Log in with your email and password.</p><input type="email" id="lu" placeholder="Email" autocomplete="email" autocapitalize="off" autocorrect="off"><input type="password" id="lp" placeholder="Password" autocomplete="current-password"><input type="text" id="lc" placeholder="Who do you work for? (needed for new accounts)" autocomplete="organization" maxlength="80"><button class="next" id="lgo" type="submit">Log in</button><button class="next" id="lsu" type="button" style="background:var(--card);color:var(--tx);border-color:var(--bd)">Create account</button><div class="fb no" id="le"></div><p class="pp">By signing up you accept the <a href="#" id="ppl">privacy policy</a>.</p></form></div>
+<div id="login" class="hide"><form id="lf" class="card lc"><h2>Log in</h2><p class="mut">Log in to FC Code Trainer.</p><input type="email" id="lu" placeholder="Email" autocomplete="email" autocapitalize="off" autocorrect="off"><input type="password" id="lp" placeholder="Password" autocomplete="current-password"><button class="next" id="lgo" type="submit">Log in</button><div class="fb no" id="le" role="alert"></div><p class="pp sw">No account yet? <a href="#/signup" id="tosu">Create account</a></p></form></div>
+<div id="signup" class="hide"><form id="sf" class="card lc"><h2>Create account</h2><p class="mut">Use your email and choose a password. New accounts are approved by the admin.</p><input type="email" id="su" placeholder="Email" autocomplete="email" autocapitalize="off" autocorrect="off"><input type="password" id="sp" placeholder="Password (min. 6 characters)" autocomplete="new-password" minlength="6"><input type="text" id="lc" placeholder="Who do you work for?" autocomplete="organization" maxlength="80"><button class="next" id="sgo" type="submit">Create account</button><div class="fb no" id="se" role="alert"></div><p class="pp sw">Already have an account? <a href="#/login" id="tolg">Log in</a></p><p class="pp">By signing up you accept the <a href="#" id="ppl">privacy policy</a>.</p></form></div>
+<div id="vfy" class="hide"><div class="card lc"><h2>Confirm your email</h2><p class="mut">We sent a confirmation link to <b id="vem"></b>. Open it to activate your account.</p><p class="mut">After that, an admin has to approve your account before you can start training. Can't find the email? Check your spam folder.</p><button class="next" id="vre" type="button">Resend email</button><div class="fb" id="vms" role="status"></div><button class="next" id="vbk" type="button" style="background:var(--card);color:var(--tx);border-color:var(--bd)">Back to log in</button></div></div>
 <div class="ov" id="pp"><div class="card dlg ppt"><div class="dh"><b>Privacy policy</b><button id="ppx" aria-label="Close">✕</button></div>
 <p class="mut">Last updated: 13 November 2026</p>
 <h3>Who we are</h3><p>FC Code Trainer is a small, independent training tool for learning facility codes, run privately for a group of friends and colleagues. It is not affiliated with, endorsed by or sponsored by Amazon. Contact: fc.amazon.map@gmail.com</p>
@@ -250,10 +256,32 @@ try{applyTheme(JSON.parse(localStorage.getItem('fcth')||'null'))}catch(e){}
 const SB_URL='https://mhbhrekyxxodctffkjdc.supabase.co';
 const SB_KEY='sb_publishable_06zFJOtdTiyVzG_5LF10Sw_R3mlzF7J';         // the anon / publishable key (never the service_role key)
 const g=id=>document.getElementById(id);
-const er=g('le');
+const er=g('le'),ser=g('se');
 if(!window.supabase||SB_URL.indexOf('YOUR_')===0||SB_KEY.indexOf('YOUR_')===0){er.textContent='Almost ready: paste your anon/publishable key into SB_KEY at the top of the login script in this file.';g('login').classList.remove('hide');return}
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
-let uid=null,pending=null,timer=null,booted=false;
+let uid=null,pending=null,timer=null,booted=false,verifying=false,vemail='',cool=null;
+const PAGES=['login','signup','vfy'];
+function show(v){PAGES.forEach(x=>g(x).classList.toggle('hide',x!==v));er.textContent='';ser.textContent='';}
+function route(){if(booted||verifying)return;show(location.hash==='#/signup'?'signup':'login')}
+window.addEventListener('hashchange',route);
+function showVerify(email){
+ verifying=true;vemail=email;g('vem').textContent=email;g('vms').textContent='';g('vms').className='fb';
+ show('vfy');startCool(30);
+}
+function startCool(sec){
+ const b=g('vre');clearInterval(cool);b.disabled=true;let t=sec;
+ const tick=()=>{if(t<=0){clearInterval(cool);b.disabled=false;b.textContent='Resend email';return}b.textContent='Resend email ('+t+')';t--};
+ tick();cool=setInterval(tick,1000);
+}
+g('vre').onclick=async()=>{
+ const m=g('vms');m.className='fb';m.textContent='';
+ try{
+  const r=await sb.auth.resend({type:'signup',email:vemail,options:{emailRedirectTo:location.origin+location.pathname}});
+  if(r.error){m.className='fb no';m.textContent=r.error.message}
+  else{m.className='fb ok';m.textContent='Email sent again. It can take a minute to arrive.';startCool(30)}
+ }catch(x){m.className='fb no';m.textContent='Could not reach the server. Try again in a moment.'}
+};
+g('vbk').onclick=()=>{verifying=false;clearInterval(cool);if(location.hash==='#/login'||location.hash==='')route();else location.hash='#/login'};
 
 async function flush(){
  if(!pending||!uid)return;
@@ -320,7 +348,7 @@ async function gate(){
 async function boot(session){
  if(booted)return;booted=true;
  uid=session.user.id;window.SES={u:session.user.email||'user',id:uid};
- g('login').classList.add('hide');
+ PAGES.forEach(x=>g(x).classList.add('hide'));
  await gate();
 }
 g('pre').onclick=gate;
@@ -377,23 +405,39 @@ function initAdmin(){
  pcount();setInterval(pcount,30000);
 }
 
-async function go(mode){
- const email=g('lu').value.trim(),pw=g('lp').value,co=g('lc').value.trim(),b=g('lgo'),b2=g('lsu');
+async function doLogin(){
+ const email=g('lu').value.trim(),pw=g('lp').value,b=g('lgo');
  if(!email||!pw){er.textContent='Enter your email and password.';return}
- if(mode==='up'&&!co){er.textContent='Tell us who you work for.';return}
- er.textContent='';b.disabled=b2.disabled=true;
+ er.textContent='';b.disabled=true;
  try{
-  const res=mode==='in'?await sb.auth.signInWithPassword({email:email,password:pw}):await sb.auth.signUp({email:email,password:pw,options:{emailRedirectTo:location.origin+location.pathname,data:{company:co}}});
-  if(res.error){er.textContent=res.error.message}
+  const res=await sb.auth.signInWithPassword({email:email,password:pw});
+  if(res.error){
+   if(/not confirmed/i.test(res.error.message)){showVerify(email)}
+   else er.textContent=res.error.message;
+  }
   else if(res.data&&res.data.session){await boot(res.data.session);return}
-  else er.textContent='Account created. Confirm your email if asked, then log in. An admin also has to approve it before you can use the trainer.';
  }catch(x){er.textContent='Could not reach the login server. Try again in a moment.'}
- b.disabled=b2.disabled=false;
+ b.disabled=false;
 }
-g('lf').onsubmit=e=>{e.preventDefault();go('in')};
-g('lsu').onclick=()=>go('up');
+async function doSignup(){
+ const email=g('su').value.trim(),pw=g('sp').value,co=g('lc').value.trim(),b=g('sgo');
+ if(!email||!pw){ser.textContent='Enter your email and password.';return}
+ if(pw.length<6){ser.textContent='Password must be at least 6 characters.';return}
+ if(!co){ser.textContent='Tell us who you work for.';return}
+ ser.textContent='';b.disabled=true;
+ try{
+  const res=await sb.auth.signUp({email:email,password:pw,options:{emailRedirectTo:location.origin+location.pathname,data:{company:co}}});
+  if(res.error){ser.textContent=res.error.message}
+  else if(res.data&&res.data.session){await boot(res.data.session);return}
+  else if(res.data&&res.data.user&&res.data.user.identities&&res.data.user.identities.length===0){ser.textContent='This email already has an account. Log in instead.'}
+  else{g('sp').value='';showVerify(email)}
+ }catch(x){ser.textContent='Could not reach the login server. Try again in a moment.'}
+ b.disabled=false;
+}
+g('lf').onsubmit=e=>{e.preventDefault();doLogin()};
+g('sf').onsubmit=e=>{e.preventDefault();doSignup()};
 
-sb.auth.getSession().then(r=>{if(r.data&&r.data.session)boot(r.data.session);else g('login').classList.remove('hide')}).catch(()=>g('login').classList.remove('hide'));
+sb.auth.getSession().then(r=>{if(r.data&&r.data.session)boot(r.data.session);else route()}).catch(()=>route());
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&booted)location.reload()});
 })();
 </script>
